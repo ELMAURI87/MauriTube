@@ -1,6 +1,6 @@
 import { ConfigPlugin, withDangerousMod, withGradleProperties, withMainActivity } from '@expo/config-plugins'
 import { withAndroidManifest, withAppBuildGradle } from '@expo/config-plugins/build/plugins/android-plugins.js'
-import { readFile, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
 // Room instantiates generated databases (including WorkManager's) by reflection.
@@ -209,10 +209,22 @@ const withAndroidTvSupport: ConfigPlugin = (config) => {
   })
 }
 
+const withAndroidTvBannerAsset: ConfigPlugin = (config) => {
+  if (process.env.MAURITUBE_TARGET !== 'tv') return config
+  return withDangerousMod(config, ['android', async (config) => {
+    const source = path.join(config.modRequest.projectRoot, 'assets/images/tv-banner.png')
+    const directory = path.join(config.modRequest.platformProjectRoot, 'app/src/main/res/drawable-nodpi')
+    await mkdir(directory, { recursive: true })
+    await copyFile(source, path.join(directory, 'tv_banner.png'))
+    return config
+  }])
+}
+
 const withAndroidSigningConfig: ConfigPlugin = (config) => {
   config = withRoomDatabaseKeepRule(config)
   config = withPictureInPicture(config)
   config = withAndroidTvSupport(config)
+  config = withAndroidTvBannerAsset(config)
   config = withSecondaryDisplayMetricsFix(config)
   config = withDeepLinkIntentFix(config)
 
@@ -223,6 +235,7 @@ const withAndroidSigningConfig: ConfigPlugin = (config) => {
   config = withGradleProperties(config, (config) => {
     for (const [key, value] of Object.entries({
       'expo.useLegacyPackaging': 'true',
+      'android.packagingOptions.doNotStrip': '**/libpython.zip.so,**/libffmpeg.zip.so',
       'org.gradle.jvmargs': '-Xmx4g -XX:MaxMetaspaceSize=2g',
     })) {
       const existing = config.modResults.find(
