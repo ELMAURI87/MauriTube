@@ -15,6 +15,7 @@
 - README actualizado con instalación, compilación, releases, firma y estado real.
 - Branding oficial aplicado sin deformación: la imagen cuadrada se usa en icono, adaptive icon, monocromo y splash; la imagen horizontal se usa como banner TV y cabecera del menú Android.
 - Cabecera horizontal integrada en `components/menu/NouMenu.android.tsx`, el menú modal Android compartido por móvil y Android TV. La imagen es no interactiva y se muestra con `contentFit="contain"`.
+- Nueva identidad de firma creada fuera del repositorio en `/home/ubuntu/work/MauriTube-signing-20261209/`. El keystore `mauritube-tv-release.jks` debe conservarse para todas las actualizaciones posteriores de esta base.
 
 ### PROBADO
 
@@ -25,6 +26,9 @@
 - `npx --yes bun test`: 412 tests pasan, 16 se omiten por requerir Supabase local, 0 fallan.
 - Config Expo móvil y TV validada tras el cambio de recursos; TV conserva `com.mauridev.mauritubetv`, orientación `landscape` y `tv-banner.png`.
 - Recursos comprobados: logo cuadrado `1600x1600` y wordmark horizontal `2736x912` con relación `3:1`; `git diff --check` correcto.
+- APK móvil y TV firmadas con la nueva identidad mediante `apksigner`; ambas verifican los esquemas v2 y v3.
+- APK móvil: package `com.mauridev.mauritube`, versionCode `8801`, SHA-256 `b2ec4cd824aa015845860d9b3b5be7327dc49f2a824c824f60a4e532113000ac`.
+- APK TV: package `com.mauridev.mauritubetv`, versionCode `8802`, SHA-256 `aaf1bbeaf03ff002aa8a34b8d8caf817d588116ba8bb4d56581d9443fcca0f82`.
 - `git diff --check`: correcto.
 - No se ha ejecutado una compilación Android local ni se ha inspeccionado una APK real.
 
