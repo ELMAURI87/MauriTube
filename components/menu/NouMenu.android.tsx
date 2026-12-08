@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { NouText } from '../NouText'
 import { MaterialButton } from '../button/IconButtons'
 import { useTwColor } from '@/lib/theme'
+import { Image } from 'expo-image'
 
 type Anchor = {
   x: number
@@ -31,7 +32,7 @@ export const NouMenu: React.FC<{ trigger?: ReactNode; items: Item[]; triggerColo
     if (item.kind === 'label') return 32
     return item.description ? 56 : 44
   }
-  const menuHeight = items.reduce((total, item) => total + getRowHeight(item), 16)
+  const menuHeight = items.reduce((total, item) => total + getRowHeight(item), 116)
 
   const openMenu = () => {
     triggerRef.current?.measureInWindow((x, y, width, height) => {
@@ -97,6 +98,13 @@ export const NouMenu: React.FC<{ trigger?: ReactNode; items: Item[]; triggerColo
               elevation: isDark ? 20 : 12,
             }}
           >
+            <Image
+              source={require('../../assets/images/branding/mauritube-wordmark.png')}
+              contentFit="contain"
+              accessibilityRole="image"
+              accessibilityLabel="MauriTube"
+              style={{ width: menuWidth - 24, height: 84, marginHorizontal: 12, marginBottom: 8 }}
+            />
             <ScrollView showsVerticalScrollIndicator={false}>
               {items.map((item, index) => {
                 if (item.kind === 'separator') {

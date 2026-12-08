@@ -13,6 +13,8 @@
 - Workflows creados: `.github/workflows/android-validation.yml`, `.github/workflows/android-build.yml` y `.github/workflows/android-release.yml`.
 - Firma de producción conectada a `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` y `KEY_PASSWORD`. La release falla si faltan.
 - README actualizado con instalación, compilación, releases, firma y estado real.
+- Branding oficial aplicado sin deformación: la imagen cuadrada se usa en icono, adaptive icon, monocromo y splash; la imagen horizontal se usa como banner TV y cabecera del menú Android.
+- Cabecera horizontal integrada en `components/menu/NouMenu.android.tsx`, el menú modal Android compartido por móvil y Android TV. La imagen es no interactiva y se muestra con `contentFit="contain"`.
 
 ### PROBADO
 
@@ -20,12 +22,14 @@
 - Config Expo móvil en JSON: paquete `com.mauridev.mauritube`.
 - Config Expo TV en JSON: paquete `com.mauridev.mauritubetv`, orientación `landscape`.
 - `bun test`: 412 tests pasan, 16 se omiten por requerir Supabase local, 0 fallan.
+- `npx --yes bun test`: 412 tests pasan, 16 se omiten por requerir Supabase local, 0 fallan.
+- Config Expo móvil y TV validada tras el cambio de recursos; TV conserva `com.mauridev.mauritubetv`, orientación `landscape` y `tv-banner.png`.
+- Recursos comprobados: logo cuadrado `1600x1600` y wordmark horizontal `2736x912` con relación `3:1`; `git diff --check` correcto.
 - `git diff --check`: correcto.
 - No se ha ejecutado una compilación Android local ni se ha inspeccionado una APK real.
 
 ### PENDIENTE
 
-- Proporcionar el logotipo oficial de MauriTube-TV. `assets/images/tv-banner.png` es una copia sin deformar del icono existente y es provisional.
 - Resolver la deuda TypeScript existente de NativeWind: `tsc --noEmit` devuelve 633 errores globales de `className` y un test nativo. No aparecen errores nuevos en `lib/github-updates.ts` ni `plugins/withAndroidPlugin.ts`.
 - Ejecutar Android CI en GitHub y comprobar APK/AAB reales, package IDs, hashes y manifest.
 - Probar instalación, D-pad, foco, reproducción y actualización en Android TV/Google TV real o emulador.
@@ -34,7 +38,6 @@
 
 ### BLOQUEADO
 
-- Push, ejecución de Actions y publicación en GitHub no realizados porque no se ha confirmado una sesión autenticada con permisos de escritura.
 - No se debe afirmar compatibilidad TV ni actualización instalada hasta probarlas en Android real.
 
 ## Comandos reales

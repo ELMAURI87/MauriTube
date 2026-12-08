@@ -12,18 +12,18 @@ Se añadieron tres workflows. La validación ejecuta bundle, lint, tests y compr
 
 Se incorporó un cliente inicial de actualizaciones. Consulta únicamente la API de GitHub del repositorio `ELMAURI87/MauriTube`, elige `MauriTube-TV-Mobile.apk` o `MauriTube-TV-AndroidTV.apk` según el paquete y no bloquea el arranque si la red falla. La interfaz visible de descarga, verificación SHA-256 e instalación autorizada todavía debe completarse.
 
+Las imágenes oficiales se conservaron en `assets/images/branding/` en sus dimensiones originales y se convirtieron a PNG sin cambiar la relación de aspecto. La imagen cuadrada se aplica a `icon.png`, `adaptive-icon.png`, `monochrome-icon.png` y `splash-icon.png`. La imagen horizontal se aplica a `tv-banner.png` y aparece como cabecera del menú Android compartido por móvil y TV mediante `contentFit="contain"`.
+
 ## Validación ejecutada
 
-`bun bundle:es` terminó correctamente. La configuración Expo produjo los dos paquetes esperados y la variante TV quedó en orientación horizontal. La suite ejecutó 428 tests: 412 pasaron, 16 fueron omitidos porque requieren Supabase local y ninguno falló.
+`bun bundle:es` terminó correctamente en la validación previa. Tras aplicar el branding, la configuración Expo produjo los dos paquetes esperados y la variante TV quedó en orientación horizontal. La suite ejecutó 428 tests: 412 pasaron, 16 fueron omitidos porque requieren Supabase local y ninguno falló. `git diff --check` también terminó correctamente.
 
 El chequeo TypeScript global no pasa porque la rama ya contiene 633 errores relacionados principalmente con `className` de NativeWind y tipos de React Native. Los errores señalados en `app/_layout.tsx` pertenecen al mismo problema global existente. No se encontraron errores nuevos en `lib/github-updates.ts` ni en `plugins/withAndroidPlugin.ts`.
 
 No se ha ejecutado todavía una compilación Gradle local, no se ha inspeccionado una APK real y no se ha probado la navegación con D-pad en un dispositivo o emulador Android TV. Esas pruebas quedan pendientes y no se declaran superadas.
 
-## Intervención necesaria
-
-Debe proporcionarse el logotipo oficial. Mientras tanto, `assets/images/tv-banner.png` es una copia sin deformar del icono existente y solo sirve como recurso provisional.
+## Pendientes de release
 
 También deben configurarse en GitHub los secretos `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` y `KEY_PASSWORD`. La misma clave debe conservarse para actualizar cada paquete en futuras releases.
 
-La subida de la rama, la ejecución de GitHub Actions y la publicación de APK no se realizaron porque no se confirmó una sesión autenticada con permisos de escritura. El código y los workflows quedan preparados para esa ejecución.
+La firma de producción requiere configurar en GitHub los cuatro secretos indicados. No se publicará una release estable hasta inspeccionar los APK firmados y probar instalación, foco, navegación D-pad y reproducción en Android y Android TV reales o emulados.
