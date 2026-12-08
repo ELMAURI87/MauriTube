@@ -1,0 +1,67 @@
+name: Android build
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Platform to build
+        required: true
+        default: both
+        type: choice
+        options: [mobile, tv, both]
+  push:
+    branches: [mauritube-custom]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [mobile, tv]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: oven-sh/setup-bun@v2
+      - name: Skip target not selected
+        if: github.event_name == 'workflow_dispatch' && inputs.target != 'both' && inputs.target != matrix.target
+        run: echo "Skipping ${{ matrix.target }}"
+      - name: Install and prebuild
+        if: github.event_name != 'workflow_dispatch' || inputs.target == 'both' || inputs.target == matrix.target
+        env:
+          MAURITUBE_TARGET: ${{ matrix.target }}
+        run: |
+          bun link
+          bun install --frozen-lockfile
+          bun bundle:es
+          bunx expo prebuild -p android --clean --no-install
+      - name: Assemble unsigned release APK
+        if: github.event_name != 'workflow_dispatch' || inputs.target == 'both' || inputs.target == matrix.target
+        working-directory: android
+        run: ./gradlew assembleFullRelease bundleFullRelease --no-daemon
+      - name: Collect and hash artifacts
+        if: github.event_name != 'workflow_dispatch' || inputs.target == 'both' || inputs.target == matrix.target
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          mkdir -p dist
+          APK=$(find android/app/build/outputs/apk -type f -name '*.apk' | head -n 1)
+          test -n "$APK"
+          cp "$APK" "dist/MauriTube-TV-${TARGET}-unsigned.apk"
+          find android/app/build/outputs/bundle -type f -name '*.aab' -exec cp {} "dist/MauriTube-TV-${TARGET}-unsigned.aab" \;
+          sha256sum dist/* > "dist/${TARGET}-checksums.sha256"
+      - uses: actions/upload-artifact@v4
+        if: github.event_name != 'workflow_dispatch' || inputs.target == 'both' || inputs.target == matrix.target
+        with:
+          name: mauritube-${{ matrix.target }}-unsigned
+          path: dist/
+          if-no-files-found: error

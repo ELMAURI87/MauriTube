@@ -1,0 +1,43 @@
+name: Android validation
+
+on:
+  pull_request:
+    branches: [mauritube-custom, main]
+  push:
+    branches: [mauritube-custom]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - uses: oven-sh/setup-bun@v2
+      - name: Install dependencies
+        run: bun link && bun install --frozen-lockfile
+      - name: Bundle content scripts
+        run: bun bundle:es
+      - name: TypeScript and Expo lint
+        run: bunx tsc --noEmit && bun lint
+      - name: Unit tests
+        run: bun test
+      - name: Validate mobile Expo config
+        env:
+          MAURITUBE_TARGET: mobile
+        run: bunx expo config --type public --json > /tmp/mauritube-mobile-config.json
+      - name: Validate Android TV Expo config
+        env:
+          MAURITUBE_TARGET: tv
+        run: bunx expo config --type public --json > /tmp/mauritube-tv-config.json
+      - name: Assert package IDs and TV metadata
+        run: |
+          jq -e '.android.package == "com.mauridev.mauritube"' /tmp/mauritube-mobile-config.json
+          jq -e '.android.package == "com.mauridev.mauritubetv"' /tmp/mauritube-tv-config.json
+          jq -e '.android.screenOrientation == "landscape"' /tmp/mauritube-tv-config.json
+          git diff --check

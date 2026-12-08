@@ -179,9 +179,40 @@ const withPictureInPicture: ConfigPlugin = (config) => {
   })
 }
 
+const withAndroidTvSupport: ConfigPlugin = (config) => {
+  if (process.env.MAURITUBE_TARGET !== 'tv') return config
+  return withAndroidManifest(config, (config) => {
+    const manifest = config.modResults.manifest
+    const application = manifest.application?.[0]
+    const activity = application?.activity?.find((item) => item.$['android:name'] === '.MainActivity')
+    if (!application || !activity) return config
+
+    application.$['android:banner'] = '@drawable/tv_banner'
+    activity.$['android:screenOrientation'] = 'landscape'
+    activity.$['android:configChanges'] = `${activity.$['android:configChanges'] || ''}|keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|smallestScreenSize`.replace(/^\|/, '')
+    const launcherFilter = activity['intent-filter']?.find((filter) =>
+      filter.category?.some((category) => category.$['android:name'] === 'android.intent.category.LAUNCHER'),
+    )
+    if (launcherFilter && !launcherFilter.category?.some((category) => category.$['android:name'] === 'android.intent.category.LEANBACK_LAUNCHER')) {
+      launcherFilter.category = launcherFilter.category || []
+      launcherFilter.category.push({ $: { 'android:name': 'android.intent.category.LEANBACK_LAUNCHER' } })
+    }
+    const features = manifest['uses-feature'] || []
+    if (!features.some((feature) => feature.$['android:name'] === 'android.software.leanback')) {
+      features.push({ $: { 'android:name': 'android.software.leanback', 'android:required': 'false' } })
+    }
+    if (!features.some((feature) => feature.$['android:name'] === 'android.hardware.touchscreen')) {
+      features.push({ $: { 'android:name': 'android.hardware.touchscreen', 'android:required': 'false' } })
+    }
+    manifest['uses-feature'] = features
+    return config
+  })
+}
+
 const withAndroidSigningConfig: ConfigPlugin = (config) => {
   config = withRoomDatabaseKeepRule(config)
   config = withPictureInPicture(config)
+  config = withAndroidTvSupport(config)
   config = withSecondaryDisplayMetricsFix(config)
   config = withDeepLinkIntentFix(config)
 
@@ -243,7 +274,7 @@ android {
         abi {
             reset()
             enable true
-            universalApk false
+            universalApk true
             include project.ext.abiCodes.keySet() as String[]
         }
     }

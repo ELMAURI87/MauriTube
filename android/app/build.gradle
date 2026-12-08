@@ -98,13 +98,13 @@ android {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace 'jp.nonbili.noutube'
+    namespace 'com.mauridev.mauritube'
     defaultConfig {
-        applicationId 'jp.nonbili.noutube'
+        applicationId 'com.mauridev.mauritube'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 87
-        versionName "0.7.7"
+        versionCode 88
+        versionName "0.7.8"
 // @generated begin expo-localization-supported-locales - expo prebuild (DO NOT MODIFY) sync-fefc0efb7190274e8806633196c4a475fee8245b
         resourceConfigurations += ["b+en", "b+de", "b+es", "b+fr", "b+gl", "b+in", "b+it", "b+ja", "b+pl", "b+pt", "b+pt+BR", "b+ru", "b+tr", "b+uk", "b+vi", "b+zh+Hans", "zh-rCN", "b+zh+Hant", "zh-rTW", "zh-rHK"]
 // @generated end expo-localization-supported-locales
@@ -118,12 +118,23 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        if (project.hasProperty('MAURITUBE_RELEASE_STORE_FILE')) {
+            release {
+                storeFile file(project.property('MAURITUBE_RELEASE_STORE_FILE'))
+                storePassword project.property('MAURITUBE_RELEASE_STORE_PASSWORD')
+                keyAlias project.property('MAURITUBE_RELEASE_KEY_ALIAS')
+                keyPassword project.property('MAURITUBE_RELEASE_KEY_PASSWORD')
+            }
+        }
     }
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
         }
-        release { 
+        release {
+            if (project.hasProperty('MAURITUBE_RELEASE_STORE_FILE')) {
+                signingConfig signingConfigs.release
+            }
             def enableShrinkResources = findProperty('android.enableShrinkResourcesInReleaseBuilds') ?: 'false'
             shrinkResources enableShrinkResources.toBoolean()
             minifyEnabled enableMinifyInReleaseBuilds
@@ -149,7 +160,7 @@ android {
         abi {
             reset()
             enable true
-            universalApk false
+            universalApk true
             include project.ext.abiCodes.keySet() as String[]
         }
     }

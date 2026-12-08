@@ -14,10 +14,21 @@ import { nIf } from '@/lib/utils'
 import { applyPalette, getDynamicPalette } from '@/lib/dynamic-palette'
 import { dynamicPalette$ } from '@/lib/theme'
 import { syncFeedNotificationTask } from '@/lib/feed-notifications'
+import { checkForMauriTubeUpdate } from '@/lib/github-updates'
 
 function RootLayoutContent() {
   const feedsEnabled = useValue(settings$.feedsEnabled)
   const feedNotificationsEnabled = useValue(settings$.feedNotificationsEnabled)
+  useEffect(() => {
+    const controller = new AbortController()
+    void checkForMauriTubeUpdate(controller.signal)
+      .then((release) => {
+        if (release) console.info(`[MauriTube-TV] Update available: ${release.tagName} (${release.assetName})`)
+      })
+      .catch((error) => console.warn('[MauriTube-TV] Update check failed:', error))
+    return () => controller.abort()
+  }, [])
+
   useEffect(() => {
     const reconcile = () => {
       void syncFeedNotificationTask().catch((error) => console.error('Feed background task registration failed:', error))

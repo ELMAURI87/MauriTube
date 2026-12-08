@@ -1,0 +1,116 @@
+name: Android release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to publish or release name
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+env:
+  RELEASE_TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [mobile, tv]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+      - name: Require production signing secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_BASE64" || (echo 'KEYSTORE_BASE64 is required' >&2; exit 1)
+          test -n "$KEYSTORE_PASSWORD" || (echo 'KEYSTORE_PASSWORD is required' >&2; exit 1)
+          test -n "$KEY_ALIAS" || (echo 'KEY_ALIAS is required' >&2; exit 1)
+          test -n "$KEY_PASSWORD" || (echo 'KEY_PASSWORD is required' >&2; exit 1)
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: oven-sh/setup-bun@v2
+      - name: Install and prebuild
+        env:
+          MAURITUBE_TARGET: ${{ matrix.target }}
+        run: |
+          bun link
+          bun install --frozen-lockfile
+          bun bundle:es
+          bunx expo prebuild -p android --clean --no-install
+      - name: Configure stable signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 --decode > android/app/release.keystore
+          cat >> android/gradle.properties <<EOF
+          MAURITUBE_RELEASE_STORE_FILE=release.keystore
+          MAURITUBE_RELEASE_STORE_PASSWORD=$KEYSTORE_PASSWORD
+          MAURITUBE_RELEASE_KEY_ALIAS=$KEY_ALIAS
+          MAURITUBE_RELEASE_KEY_PASSWORD=$KEY_PASSWORD
+          EOF
+      - name: Build signed APK and AAB
+        working-directory: android
+        run: ./gradlew assembleFullRelease bundleFullRelease --no-daemon
+      - name: Collect release files
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          mkdir -p release-assets
+          APK=$(find android/app/build/outputs/apk -type f -name '*.apk' | head -n 1)
+          AAB=$(find android/app/build/outputs/bundle -type f -name '*.aab' | head -n 1)
+          test -n "$APK" && test -n "$AAB"
+          NAME="Mobile"
+          if [ "$TARGET" = "tv" ]; then NAME="AndroidTV"; fi
+          cp "$APK" "release-assets/MauriTube-TV-${NAME}.apk"
+          cp "$AAB" "release-assets/MauriTube-TV-${NAME}.aab"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mauritube-release-${{ matrix.target }}
+          path: release-assets/
+          if-no-files-found: error
+
+  publish:
+    needs: release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: mauritube-release-*
+          path: release-assets
+          merge-multiple: true
+      - name: Create checksums and release notes
+        run: |
+          find release-assets -type f -print0 | sort -z | xargs -0 sha256sum > release-assets/checksums.sha256
+          printf '%s\n' '# MauriTube-TV release' '' "Tag: ${RELEASE_TAG}" '' '- Mobile APK and AAB' '- Android TV APK and AAB' '- SHA-256 checksums included' > release-assets/release-notes.md
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: MauriTube-TV ${{ env.RELEASE_TAG }}
+          body_path: release-assets/release-notes.md
+          files: |
+            release-assets/MauriTube-TV-mobile.apk
+            release-assets/MauriTube-TV-AndroidTV.apk
+            release-assets/MauriTube-TV-mobile.aab
+            release-assets/MauriTube-TV-tv.aab
+            release-assets/checksums.sha256
+            release-assets/release-notes.md

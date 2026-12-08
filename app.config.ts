@@ -3,6 +3,10 @@ import 'ts-node/register'
 import { ExpoConfig } from 'expo/config'
 import { version, versionCode, buildNumber } from './package.json'
 
+const isTv = process.env.MAURITUBE_TARGET === 'tv'
+const androidPackage = isTv ? 'com.mauridev.mauritubetv' : 'com.mauridev.mauritube'
+const appName = 'MauriTube-TV'
+
 const intentFilters = [
   {
     autoVerify: false,
@@ -17,11 +21,12 @@ const intentFilters = [
 
 module.exports = ({ config }: { config: ExpoConfig }) => {
   return {
-    name: 'NouTube',
-    slug: 'noutube',
+    ...config,
+    name: appName,
+    slug: 'mauritube-tv',
     version,
     icon: './assets/images/icon.png',
-    scheme: 'noutube',
+    scheme: 'mauritubetv',
     userInterfaceStyle: 'automatic',
     ios: {
       supportsTablet: true,
@@ -43,8 +48,9 @@ module.exports = ({ config }: { config: ExpoConfig }) => {
         backgroundColor: '#ffffff',
       },
       predictiveBackGestureEnabled: false,
-      package: 'jp.nonbili.noutube',
+      package: androidPackage,
       intentFilters,
+      ...(isTv ? { screenOrientation: 'landscape', banner: './assets/images/tv-banner.png' } : {}),
     },
     web: {
       bundler: 'metro',
@@ -83,9 +89,6 @@ module.exports = ({ config }: { config: ExpoConfig }) => {
       [
         'expo-sharing',
         {
-          // No ios entry: the share extension needs the app group
-          // group.jp.nonbili.noutube registered with the Apple team before it
-          // can be signed. Until then lib/incoming-share.ios.ts stands in.
           android: {
             enabled: true,
             singleShareMimeTypes: ['text/*'],
@@ -96,6 +99,13 @@ module.exports = ({ config }: { config: ExpoConfig }) => {
     ],
     experiments: {
       typedRoutes: true,
+    },
+    extra: {
+      ...config.extra,
+      mauritube: {
+        platform: isTv ? 'android-tv' : 'android-mobile',
+        repository: 'ELMAURI87/MauriTube',
+      },
     },
   }
 }
