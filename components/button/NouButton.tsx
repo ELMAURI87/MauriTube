@@ -1,5 +1,6 @@
 import { clsx, nIf } from '@/lib/utils'
 import { NouText } from '../NouText'
+import { useState } from 'react'
 import { ActivityIndicator, TouchableOpacity } from 'react-native'
 import { useTwColor } from '@/lib/theme'
 
@@ -12,6 +13,7 @@ export const NouButton = ({
   children,
   onPress,
   disabled,
+  hasTVPreferredFocus = false,
 }: React.PropsWithChildren<{
   className?: string
   textClassName?: string
@@ -19,10 +21,12 @@ export const NouButton = ({
   size?: '1' | '2'
   loading?: boolean
   disabled?: boolean
+  hasTVPreferredFocus?: boolean
   onPress: () => void
 }>) => {
   const tw = useTwColor()
   const isDisabled = Boolean(disabled || loading)
+  const [focused, setFocused] = useState(false)
   const spinnerColor = variant === 'solid' ? '#ffffff' : variant === 'soft' ? tw('indigo-700') : tw('slate-600')
 
   return (
@@ -37,9 +41,17 @@ export const NouButton = ({
         variant === 'solid' && isDisabled && 'bg-zinc-300 dark:bg-zinc-700',
         variant === 'soft' && isDisabled && 'bg-zinc-200 dark:bg-zinc-800/80',
         variant === 'outline' && isDisabled && 'border border-zinc-200 dark:border-zinc-800 bg-transparent',
+        focused && !isDisabled && 'border-2 border-cyan-400 dark:border-cyan-300',
         className,
       )}
       disabled={isDisabled}
+      focusable={!isDisabled}
+      hasTVPreferredFocus={hasTVPreferredFocus}
+      accessibilityRole="button"
+      accessibilityState={{ disabled: isDisabled }}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+      style={focused && !isDisabled ? { transform: [{ scale: 1.03 }], elevation: 5 } : undefined}
       onPress={() => (isDisabled ? {} : onPress())}
     >
       {nIf(loading, <ActivityIndicator color={spinnerColor} />)}

@@ -19,6 +19,7 @@ export const NouMenu: React.FC<{ trigger?: ReactNode; items: Item[]; triggerColo
   const tw = useTwColor()
   const [open, setOpen] = useState(false)
   const [anchor, setAnchor] = useState<Anchor | null>(null)
+  const [focusedItem, setFocusedItem] = useState<number | null>(null)
   const colorScheme = useColorScheme()
   const isDark = colorScheme !== 'light'
   const resolvedTriggerColor = triggerColor ?? (isDark ? tw(colors.icon) : tw(colors.iconLight))
@@ -82,7 +83,7 @@ export const NouMenu: React.FC<{ trigger?: ReactNode; items: Item[]; triggerColo
       </View>
       <Modal transparent visible={open} animationType="fade" onRequestClose={closeMenu}>
         <View className="flex-1" pointerEvents="box-none">
-          <Pressable className="absolute inset-0" onPress={closeMenu} />
+          <Pressable className="absolute inset-0" focusable={false} accessible={false} onPress={closeMenu} />
           <View
             className="absolute rounded-xl py-2 border border-zinc-300 dark:border-zinc-700"
             style={{
@@ -125,9 +126,25 @@ export const NouMenu: React.FC<{ trigger?: ReactNode; items: Item[]; triggerColo
                   <Pressable
                     key={index}
                     className="px-4 flex-row items-center gap-3"
-                    style={{ minHeight: getRowHeight(item) }}
+                    style={{
+                      minHeight: getRowHeight(item),
+                      ...(focusedItem === index
+                        ? {
+                            backgroundColor: isDark ? tw('teal-950') : tw('teal-50'),
+                            borderWidth: 2,
+                            borderColor: isDark ? tw('teal-300') : tw('teal-600'),
+                            borderRadius: 10,
+                            transform: [{ scale: 1.01 }],
+                          }
+                        : {}),
+                    }}
                     android_ripple={{ color: isDark ? tw(colors.underlay) : tw('gray-200') }}
                     disabled={item.disabled}
+                    focusable={!item.disabled}
+                    accessibilityRole="menuitem"
+                    accessibilityState={{ disabled: Boolean(item.disabled) }}
+                    onFocus={() => setFocusedItem(index)}
+                    onBlur={() => setFocusedItem((current) => (current === index ? null : current))}
                     onPress={() => {
                       closeMenu()
                       item.handler()

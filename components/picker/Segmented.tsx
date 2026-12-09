@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { View, Pressable } from 'react-native'
 import { NouText } from '../NouText'
 import { clsx, isIos } from '@/lib/utils'
@@ -8,6 +9,8 @@ export const Segmented: React.FC<{
   size?: 1 | 2
   onChange: (index: number) => void
 }> = ({ options, selectedIndex, size = 2, onChange }) => {
+  const [focusedIndex, setFocusedIndex] = useState<number | null>(null)
+
   return (
     <View className="flex-row rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-200/80 dark:bg-zinc-800/70 p-1">
       {options.map((tab, index) => {
@@ -16,9 +19,15 @@ export const Segmented: React.FC<{
           <Pressable
             key={tab}
             onPress={() => onChange(index)}
+            focusable
+            accessibilityRole="button"
+            accessibilityState={{ selected: active }}
+            onFocus={() => setFocusedIndex(index)}
+            onBlur={() => setFocusedIndex((current) => (current === index ? null : current))}
             className={clsx(
               size === 1 ? 'px-3 py-1.5' : 'px-4 py-2',
               active ? 'bg-zinc-50 dark:bg-zinc-700' : 'bg-transparent',
+              focusedIndex === index && 'border-2 border-cyan-400 dark:border-cyan-300 bg-cyan-50/80 dark:bg-cyan-950/80',
               !isIos && index === 0 && 'rounded-l-lg',
               !isIos && index === options.length - 1 && 'rounded-r-lg',
             )}

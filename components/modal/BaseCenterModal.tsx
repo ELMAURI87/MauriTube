@@ -60,7 +60,12 @@ export const BaseCenterModal: React.FC<{
         className={clsx('flex-1 items-center', topAligned ? 'justify-start' : 'justify-center', className)}
         style={topAligned ? { paddingTop: insets.top + 12 } : undefined}
       >
-        <Pressable className="absolute inset-0 bg-zinc-300/80 dark:bg-gray-600/80" onPress={handleBackdropPress} />
+        <Pressable
+          className="absolute inset-0 bg-zinc-300/80 dark:bg-gray-600/80"
+          focusable={false}
+          accessible={false}
+          onPress={handleBackdropPress}
+        />
         <KeyboardAvoidingView
           behavior={isIos ? 'padding' : 'height'}
           pointerEvents="box-none"

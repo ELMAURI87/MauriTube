@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Alert, useColorScheme, View } from 'react-native'
+import { Alert, Linking, useColorScheme, View } from 'react-native'
 import MaterialIcons from '@react-native-vector-icons/material-icons'
 import { NouText } from '../NouText'
 import { Image } from 'expo-image'
@@ -243,15 +243,22 @@ export const SettingsModalTabSync = () => {
               <NouText className="text-lg font-semibold">{t('sync.label')}</NouText>
               <NouText className="mt-2 text-sm leading-6 text-zinc-600 dark:text-zinc-400">{t('sync.hint')}</NouText>
               <View className="mt-5 items-start">
-                {/* Link renders a Text, so style it directly: a View nested in
-                    it gets clipped on iOS. */}
-                <NouLink
-                  className="overflow-hidden rounded-full bg-indigo-600 px-6 py-2 text-white dark:bg-indigo-500"
-                  href="https://noutube.inks.page/auth/app"
-                  target="_blank"
-                >
-                  Login NouTube
-                </NouLink>
+                {isWeb ? (
+                  <NouLink
+                    className="overflow-hidden rounded-full bg-indigo-600 px-6 py-2 text-white dark:bg-indigo-500"
+                    href="https://noutube.inks.page/auth/app"
+                    target="_blank"
+                  >
+                    Login NouTube
+                  </NouLink>
+                ) : (
+                  <NouButton
+                    hasTVPreferredFocus
+                    onPress={() => void Linking.openURL('https://noutube.inks.page/auth/app')}
+                  >
+                    Login NouTube
+                  </NouButton>
+                )}
               </View>
             </View>
           </View>

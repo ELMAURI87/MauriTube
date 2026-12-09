@@ -55,3 +55,26 @@
 - `bunx tsc --noEmit`
 - `bun test`
 - `git diff --check`
+
+
+## Hito de navegación D-pad Android TV — 2026-12-09
+
+### TERMINADO
+
+- Realce de foco reutilizable en `components/button/NouButton.tsx`: borde turquesa, fondo/escala/elevación moderados, `focusable`, rol de botón, estado de accesibilidad y opción `hasTVPreferredFocus`.
+- `components/picker/Segmented.tsx` ahora conserva la opción enfocada y la distingue visualmente con borde y fondo de contraste.
+- Los fondos de `BaseModal`, `BaseCenterModal` y del menú Android dejan de ser enfocables para que el mando no se quede en el backdrop.
+- Las opciones de `NouMenu.android.tsx` muestran realce de foco, son accesibles como `menuitem` y omiten controles deshabilitados.
+- El acceso nativo a `Login NouTube` en `SettingsModalTabSync.tsx` se convirtió en `NouButton` enfocable y con foco preferente en Android; la versión web conserva el enlace original.
+
+### PROBADO
+
+- `git diff --check`: correcto.
+- `npx expo lint`: correcto, sin salida de errores.
+- Configuración de estilos y cambios inspeccionados; no se añadieron secretos ni keystores.
+
+### PENDIENTE
+
+- `bun test` y `bun run lint` no pudieron ejecutarse en este entorno porque `bun` no está instalado; `npx expo lint` sí terminó correctamente.
+- `npx tsc --noEmit` sigue bloqueado por la deuda previa de NativeWind (637 errores globales, principalmente `className`); no se considera una validación limpia.
+- Compilar APK universal de móvil y TV mediante GitHub Actions, inspeccionarlas y probar físicamente la navegación D-pad, selector, menú e inicio de sesión en TV real.
