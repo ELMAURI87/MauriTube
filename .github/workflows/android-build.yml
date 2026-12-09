@@ -54,8 +54,8 @@ jobs:
           TARGET: ${{ matrix.target }}
         run: |
           mkdir -p dist
-          APK=$(find android/app/build/outputs/apk -type f -name '*.apk' | head -n 1)
-          test -n "$APK"
+          APK=$(find android/app/build/outputs/apk -type f \( -iname '*universal*.apk' -o -path '*universal/*.apk' \) | head -n 1)
+          test -n "$APK" || { echo 'No se encontró un APK universal; se rechaza la salida ABI específica.' >&2; find android/app/build/outputs/apk -type f -name '*.apk' -print; exit 1; }
           cp "$APK" "dist/MauriTube-TV-${TARGET}-unsigned.apk"
           find android/app/build/outputs/bundle -type f -name '*.aab' -exec cp {} "dist/MauriTube-TV-${TARGET}-unsigned.aab" \;
           sha256sum dist/* > "dist/${TARGET}-checksums.sha256"
