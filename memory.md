@@ -78,3 +78,14 @@
 - `bun test` y `bun run lint` no pudieron ejecutarse en este entorno porque `bun` no está instalado; `npx expo lint` sí terminó correctamente.
 - `npx tsc --noEmit` sigue bloqueado por la deuda previa de NativeWind (637 errores globales, principalmente `className`); no se considera una validación limpia.
 - Compilar APK universal de móvil y TV mediante GitHub Actions, inspeccionarlas y probar físicamente la navegación D-pad, selector, menú e inicio de sesión en TV real.
+
+
+## Build universal con foco D-pad — 2026-12-09
+
+- Commit de foco: `2207d59`; commit de CI universal: `40d3ab4`, ambos subidos a `mauritube-custom`.
+- Validación GitHub correcta: run `48202860622`.
+- Compilación GitHub correcta: run `48202864542`; el workflow ahora exige una ruta/nombre universal y falla si solo encuentra una variante ABI.
+- APK universal móvil firmada con el mismo keystore estable: `/home/ubuntu/work/MauriTube-signing-20261209/MauriTube-TV-mobile-universal-focus-signed.apk`; package `com.mauridev.mauritube`, versionName `0.7.8`, versionCode `88`, ABIs `arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64`, SHA-256 `00c333f18fd24b1d398c83a5b6e9ba6e1b14d4e31012e820e3eed5e88fd104c8`.
+- APK universal Android TV firmada con el mismo keystore estable: `/home/ubuntu/work/MauriTube-signing-20261209/MauriTube-TV-androidtv-universal-focus-signed.apk`; package `com.mauridev.mauritubetv`, versionName `0.7.8`, versionCode `88`, ABIs `arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64`, SHA-256 `267759af0d45163358d671aa0d7f04d961fff33b2438996dc7c877636c4656ce`.
+- Ambas APK verifican firma APK v2 y v3 con `apksigner`; checksums guardados en `MauriTube-signing-20261209/SHA256SUMS-focus-universal.txt`.
+- La instalación y la mejora visual del foco en TV física siguen pendientes de prueba por el usuario; no se declara prueba física desde este entorno.
